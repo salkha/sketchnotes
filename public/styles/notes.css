@@ -1,0 +1,124 @@
+/* The notes panel. */
+
+.splitter {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  width: 1px;
+  background: var(--border);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* A wider area that is easier to grab. */
+.splitter::after {
+  position: absolute;
+  inset: 0 -4px;
+  content: '';
+}
+
+.splitter:is(:hover, :active, :focus-visible) {
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+  background: var(--accent);
+}
+
+.notes {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--notes-width);
+  background: var(--surface-raised);
+}
+
+.notes-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 4px 20px;
+}
+
+.notes-header h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notes-toolbar {
+  display: flex;
+  gap: 1px;
+}
+
+.notes-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.notes-editor {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 20px 40px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+  user-select: text;
+}
+
+.notes-editor:focus {
+  outline: none;
+}
+
+.notes-editor.is-empty::before {
+  float: left;
+  height: 0;
+  color: var(--text-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.notes-editor > :first-child {
+  margin-top: 0;
+}
+
+.notes-editor p {
+  margin: 0 0 6px;
+}
+
+.notes-editor :is(h2, h3) {
+  margin: 18px 0 6px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.notes-editor h2 {
+  font-size: 17px;
+}
+
+.notes-editor h3 {
+  font-size: 15px;
+}
+
+.notes-editor :is(ul, ol) {
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
+
+.notes-editor li::marker {
+  color: var(--text-muted);
+}
+
+.notes-editor a {
+  color: var(--accent);
+}
+
+/* The browser can add styled spans while editing, so ignore their styles. */
+.notes-editor span {
+  background: none !important;
+  color: inherit !important;
+  font: inherit !important;
+}

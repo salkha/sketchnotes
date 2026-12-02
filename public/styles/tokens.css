@@ -1,0 +1,59 @@
+/* Fonts, colours and sizes used throughout the app. Colours for items on the
+   board are in js/canvas/colors.js. */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+
+  --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --surface-app: #efeff1;
+  --surface-content: #fcfcfc;
+  --surface-raised: #ffffff;
+  --surface-hover: rgb(0 0 0 / 4.5%);
+  --surface-active: rgb(0 0 0 / 8%);
+
+  --text: #1b1b1f;
+  --text-secondary: #5c5d66;
+  --text-muted: #6b6c76;
+
+  --border: #e4e4e8;
+  --border-strong: #d6d6dc;
+
+  --accent: #5e6ad2;
+  --accent-hover: #515dc4;
+  --accent-soft: #eceefb;
+  --danger: #c93a40;
+  --warning-surface: #fff4e0;
+  --warning-border: #f3dcae;
+  --warning-text: #7a4a00;
+
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 12px;
+
+  --shadow-small: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-bar: 0 0 0 1px rgb(0 0 0 / 6%), 0 4px 14px rgb(0 0 0 / 8%);
+  --shadow-menu: 0 0 0 1px rgb(0 0 0 / 7%), 0 16px 48px rgb(0 0 0 / 16%);
+
+  --sidebar-width: 244px;
+  --topbar-height: 44px;
+}

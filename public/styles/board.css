@@ -1,0 +1,184 @@
+/* The drawing board. Items on it are styled in js/canvas. */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: radial-gradient(circle, #d4d4db 1px, transparent 1.3px) var(--grid-x, 0)
+    var(--grid-y, 0) / var(--grid-size, 24px) var(--grid-size, 24px);
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.canvas:focus {
+  outline: none;
+}
+
+.canvas.show-focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.canvas[data-over='item'] {
+  cursor: move;
+}
+
+.canvas[data-over='connector'] {
+  cursor: pointer;
+}
+
+.canvas:is([data-tool='right'], [data-tool='left'], [data-tool='both'], [data-tool='none']) {
+  cursor: crosshair;
+}
+
+.canvas.can-pan,
+.canvas.can-pan * {
+  cursor: grab !important;
+}
+
+.canvas.is-panning,
+.canvas.is-panning * {
+  cursor: grabbing !important;
+}
+
+.canvas .port {
+  cursor: crosshair;
+}
+
+.canvas .port:hover .dot {
+  fill: var(--accent);
+}
+
+.canvas .handle:is(.nw, .se) {
+  cursor: nwse-resize;
+}
+
+.canvas .handle:is(.ne, .sw) {
+  cursor: nesw-resize;
+}
+
+.canvas .handle.end {
+  cursor: grab;
+}
+
+.label-editor {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow: hidden;
+  resize: none;
+  transform-origin: 0 0;
+}
+
+.floating-bar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-bar);
+}
+
+.selection-bar {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: var(--radius-small);
+}
+
+.swatch::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--swatch);
+  content: '';
+}
+
+.swatch:hover::before {
+  transform: scale(1.15);
+}
+
+.swatch[aria-pressed='true']::before {
+  outline: 2px solid var(--swatch);
+  outline-offset: 2px;
+}
+
+.zoom-bar {
+  bottom: 12px;
+  left: 12px;
+}
+
+.zoom-level {
+  min-width: 42px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px;
+  color: var(--text-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Hides the grid dots behind the text. */
+.empty-hint > * {
+  padding: 0 6px;
+  background: var(--surface-content);
+}
+
+.empty-hint strong {
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Sits above the zoom buttons, so they never overlap in narrow windows. */
+.tool-hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 60px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-bar);
+  color: var(--text-secondary);
+  pointer-events: none;
+  transform: translateX(-50%);
+}

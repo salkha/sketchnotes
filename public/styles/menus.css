@@ -1,0 +1,303 @@
+/* Board list, Ctrl+K menu and dialogs. */
+
+.menu {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.menu-search {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+}
+
+.menu-search:focus {
+  outline: none;
+}
+
+.menu-search::placeholder,
+.field input::placeholder {
+  color: var(--text-muted);
+}
+
+.menu-empty {
+  padding: 16px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Board list */
+
+.board-menu {
+  inset: 48px auto auto 12px;
+  width: 360px;
+  margin: 0;
+}
+
+.board-menu:popover-open {
+  animation: rise 120ms ease-out;
+}
+
+.board-list {
+  max-height: min(440px, 70vh);
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.board-row {
+  position: relative;
+}
+
+.board-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  text-align: left;
+}
+
+.board-open .ui-icon {
+  color: var(--text-muted);
+}
+
+.board-open[aria-current] .ui-icon {
+  color: var(--accent);
+}
+
+.board-open[aria-current],
+.board-row:is(:hover, :focus-within) .board-open {
+  background: var(--surface-hover);
+}
+
+.board-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-row-date {
+  flex: none;
+  min-width: 48px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.board-row-actions {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: flex;
+  opacity: 0;
+}
+
+/* The actions take the place of the date. */
+.board-row:is(:hover, :focus-within) .board-row-actions {
+  opacity: 1;
+}
+
+.board-row:is(:hover, :focus-within) .board-row-date {
+  visibility: hidden;
+}
+
+.menu-footer {
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.menu-action {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.menu-action:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Ctrl+K menu */
+
+dialog::backdrop {
+  background: rgb(20 20 28 / 18%);
+}
+
+.command-menu {
+  width: min(600px, calc(100vw - 32px));
+  margin: 14vh auto auto;
+}
+
+.command-menu[open] {
+  animation: rise 120ms ease-out;
+}
+
+.command-menu .menu-search {
+  height: 50px;
+  font-size: 15px;
+}
+
+.command-list {
+  max-height: min(400px, 60vh);
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.command-group {
+  padding: 10px 10px 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  scroll-margin: 6px;
+}
+
+.command-row .ui-icon {
+  color: var(--text-secondary);
+}
+
+.command-row .icon-preview {
+  width: 18px;
+  height: 18px;
+  margin: 0 -1px;
+}
+
+.command-row[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+
+.command-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keys {
+  display: flex;
+  gap: 3px;
+}
+
+/* Dialogs */
+
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu);
+  color: var(--text);
+}
+
+.dialog h2 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dialog > p {
+  color: var(--text-secondary);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.file-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 128px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-content);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.file-drop:hover {
+  border-color: var(--accent);
+}
+
+.file-drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+
+/* Covers the whole area, so files can be clicked or dropped anywhere in it. */
+.file-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.file-drop img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+}
+
+.field span {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.field input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.form-error {
+  min-height: 19px;
+  margin-top: 8px;
+  color: var(--danger);
+}

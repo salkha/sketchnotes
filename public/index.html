@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boardnotes</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/board.css">
+  <link rel="stylesheet" href="styles/notes.css">
+  <link rel="stylesheet" href="styles/menus.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Left panel -->
+  <aside class="sidebar" aria-label="Boards and drawing tools">
+    <div class="sidebar-header">
+      <button type="button" class="board-switcher" popovertarget="board-menu">
+        <img src="favicon.svg" alt="" width="20" height="20">
+        <span>My boards</span>
+        <svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
+      </button>
+      <button type="button" class="icon-button" id="open-command-menu" title="Search commands (Ctrl+K)" aria-label="Search commands">
+        <svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>
+      </button>
+      <button type="button" class="icon-button raised" id="new-board" title="New board (N)" aria-label="New board">
+        <svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V8M12.2 2.4a1 1 0 0 1 1.4 1.4L8.5 8.9 6.7 9.3l.4-1.8z"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <section>
+        <h2>Tools</h2>
+        <div class="tiles" id="tool-tiles"></div>
+      </section>
+      <section>
+        <h2>Icons</h2>
+        <div class="tiles" id="icon-tiles"></div>
+      </section>
+      <section>
+        <h2>Text and groups</h2>
+        <div class="tiles" id="shape-tiles"></div>
+      </section>
+      <section>
+        <div class="section-header">
+          <h2>My icons</h2>
+          <button type="button" class="icon-button small" id="add-icon" title="Add your own icon" aria-label="Add your own icon">
+            <svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+          </button>
+        </div>
+        <p class="sidebar-hint" id="custom-empty">Use + to add your own icons.</p>
+        <div class="tiles" id="custom-tiles"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Board and notes -->
+  <main class="content">
+    <header class="topbar">
+      <input id="board-name" class="board-name" type="text" maxlength="120" aria-label="Board name" autocomplete="off" spellcheck="false">
+      <div class="save-status" id="save-status" role="status" data-status="saved"><i aria-hidden="true"></i><span></span></div>
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Board actions"></div>
+    </header>
+    <div class="banner" id="offline-banner" role="alert" hidden></div>
+
+    <div class="workspace" id="workspace">
+      <section class="stage" id="stage" aria-label="Drawing board">
+        <svg id="canvas" class="canvas" tabindex="0" role="application" aria-label="Drawing. Add items from the left panel."></svg>
+        <div class="empty-hint" id="empty-hint" hidden>
+          <strong>Start your drawing</strong>
+          <span>Drag an icon here, or click one to add it.</span>
+          <span>To connect two icons, point to one, then drag one of its dots to the other.</span>
+        </div>
+        <div class="floating-bar selection-bar" id="selection-bar" role="toolbar" aria-label="Options for selected items" hidden></div>
+        <div class="tool-hint" id="tool-hint" hidden><span id="tool-hint-text"></span> Press <kbd>Esc</kbd> to cancel.</div>
+        <div class="floating-bar zoom-bar" id="zoom" role="toolbar" aria-label="Zoom"></div>
+      </section>
+
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize notes" tabindex="0"></div>
+
+      <aside class="notes" id="notes" aria-label="Notes">
+        <div class="notes-header">
+          <h2>Notes</h2>
+          <div class="notes-toolbar" id="notes-toolbar" role="toolbar" aria-label="Text formatting"></div>
+        </div>
+        <div class="notes-body" id="notes-body"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Menus and dialogs -->
+  <div class="menu board-menu" id="board-menu" popover aria-label="My boards">
+    <input type="search" class="menu-search" id="board-search" placeholder="Find a board…" aria-label="Find a board" autocomplete="off">
+    <div class="board-list" id="board-list"></div>
+    <div class="menu-footer" id="board-menu-actions"></div>
+  </div>
+
+  <dialog class="menu command-menu" id="command-menu" aria-label="Search commands">
+    <input type="text" class="menu-search" id="command-search" placeholder="Search commands, icons and boards…" role="combobox" aria-expanded="true" aria-controls="command-list" aria-label="Search commands, icons and boards" autocomplete="off" autofocus>
+    <div class="command-list" id="command-list" role="listbox" aria-label="Results"></div>
+  </dialog>
+
+  <dialog class="dialog" id="icon-dialog" aria-labelledby="icon-dialog-title">
+    <form method="dialog">
+      <h2 id="icon-dialog-title">Add your own icon</h2>
+      <label class="file-drop">
+        <img id="icon-preview" alt="Icon preview" hidden>
+        <span id="icon-prompt">Choose an SVG, PNG, JPG or WebP image</span>
+        <input type="file" id="icon-file" aria-label="Icon image" accept=".svg,.png,.jpg,.jpeg,.webp">
+      </label>
+      <label class="field">
+        <span>Name</span>
+        <input type="text" id="icon-name" maxlength="60" placeholder="e.g. Shopify" autocomplete="off">
+      </label>
+      <p class="form-error" id="icon-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="pill" data-close>Cancel</button>
+        <button type="submit" class="pill primary">Add icon</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
