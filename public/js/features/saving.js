@@ -34,7 +34,7 @@ export function setupSaving({ api, canvas, commands, session }) {
     // Status 0 means the server couldn't be reached.
     banner.textContent = session.lastError.status
       ? `Your latest changes aren't saved: ${session.lastError.message} Keep this tab open. Boardnotes will keep trying.`
-      : "Your latest changes aren't saved because Boardnotes isn't running. Keep this tab open and start Boardnotes again. Your changes will then save automatically.";
+      : "Your latest changes aren't saved because Boardnotes can't be reached. Keep this tab open. Your changes will save automatically once the connection is back.";
   });
 
   commands.register({

@@ -1,3 +1,4 @@
+import { setupAccount } from './account.js';
 import { setupBoardFile } from './board-file.js';
 import { setupBoards } from './boards.js';
 import { setupCommandMenu } from './command-menu.js';
@@ -27,5 +28,6 @@ export const features = [
   setupToolbar,
   setupCommandMenu,
   setupBoardFile,
+  setupAccount,
   setupBoards,
 ];

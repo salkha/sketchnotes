@@ -17,6 +17,7 @@ const SHAPES = {
   group: '<rect x="2" y="3" width="12" height="10" rx="2.5" stroke-dasharray="2.4 2"/>',
   heading: '<path d="M4 3.5v9M12 3.5v9M4 8h8"/>',
   italic: '<path d="M7 3.5h5M4 12.5h5M9.5 3.5l-3 9"/>',
+  logout: '<path d="M6.5 13.5h-2a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2M10.5 11l3-3-3-3M13.5 8H6"/>',
   left: '<path d="M13.5 8h-11M6.5 4.5L3 8l3.5 3.5"/>',
   line: '<path d="M2.5 8h11"/>',
   minus: '<path d="M3.5 8h9"/>',

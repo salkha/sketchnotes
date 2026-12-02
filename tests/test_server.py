@@ -6,6 +6,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from boardnotes import auth
 from boardnotes.api.boards import purge_deleted_boards
 from boardnotes.database import MIGRATIONS, Database, timestamp
 from boardnotes.http_server import Server, is_already_running
@@ -14,6 +15,9 @@ PUBLIC = Path(__file__).resolve().parent.parent / "public"
 APP_HEADER = {"X-Boardnotes": "1"}
 CONTENT = {"version": 1, "nodes": [{"id": "n1", "label": "Größe 👟"}], "edges": []}
 SVG = "data:image/svg+xml;base64,PHN2Zy8+"
+EMAIL = "owner@example.com"
+PASSWORD = "correct horse battery"
+LOGIN = auth.Login(EMAIL, auth.hash_password(PASSWORD))
 
 
 class ServerTest(unittest.TestCase):
@@ -21,21 +25,40 @@ class ServerTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.db = Database(Path(folder.name) / "test.db")
-        self.server = Server(0, self.db, PUBLIC)
+        self.server = Server(0, self.db, PUBLIC, LOGIN)
         self.addCleanup(self.server.server_close)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.shutdown)
+        self.cookie = None
+        self.login()
 
-    def send(self, method, path, body=None, headers=APP_HEADER):
-        """Send a request and return (status, response body as text)."""
+    def login(self, email=EMAIL, password=PASSWORD):
+        self.cookie = None
+        status, headers, _ = self.request(
+            "POST", "/api/login", {"email": email, "password": password}, APP_HEADER
+        )
+        if status == 200:
+            self.cookie = headers["Set-Cookie"].split(";")[0]
+        return status, headers
+
+    def request(self, method, path, body=None, headers=APP_HEADER):
+        """Send a request and return (status, headers, response body as text)."""
+        headers = dict(headers)
+        if self.cookie:
+            headers["Cookie"] = self.cookie
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         try:
             data = None if body is None else json.dumps(body)
             connection.request(method, path, data, headers)
             response = connection.getresponse()
-            return response.status, response.read().decode("utf-8")
+            return response.status, response.headers, response.read().decode("utf-8")
         finally:
             connection.close()
+
+    def send(self, method, path, body=None, headers=APP_HEADER):
+        """Send a request and return (status, response body as text)."""
+        status, _, text = self.request(method, path, body, headers)
+        return status, text
 
     def api(self, method, path, body=None):
         status, text = self.send(method, "/api" + path, body)
@@ -121,6 +144,74 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.api("GET", "/nothing")[0], 404)
         self.assertEqual(self.api("PUT", "/boards", {})[0], 405)
 
+    # --- Logging in ---
+
+    def test_login_sets_a_protected_cookie(self):
+        status, headers = self.login()
+        self.assertEqual(status, 200)
+        cookie = headers["Set-Cookie"]
+        for part in ("HttpOnly", "SameSite=Strict", "Path=/"):
+            self.assertIn(part, cookie)
+
+    def test_email_is_not_case_sensitive(self):
+        self.assertEqual(self.login(email="  Owner@Example.COM ")[0], 200)
+
+    def test_without_login_nothing_private_is_served(self):
+        self.cookie = None
+        self.assertEqual(self.api("GET", "/boards")[0], 401)
+        self.assertEqual(self.api("POST", "/boards", {"name": "x"})[0], 401)
+        self.assertEqual(self.send("GET", "/js/main.js")[0], 401)
+        status, headers, _ = self.request("GET", "/")
+        self.assertEqual((status, headers["Location"]), (302, "/login.html"))
+        for path in ("/login.html", "/js/login.js", "/styles/login.css", "/favicon.svg"):
+            self.assertEqual(self.send("GET", path)[0], 200, path)
+        self.assertEqual(self.api("GET", "/session")[1], {"loggedIn": False})
+
+    def test_logged_in_user_skips_the_login_page(self):
+        status, headers, _ = self.request("GET", "/login.html")
+        self.assertEqual((status, headers["Location"]), (302, "/"))
+        self.assertEqual(self.api("GET", "/session")[1], {"loggedIn": True})
+
+    def test_wrong_email_or_password_is_refused(self):
+        self.assertEqual(self.login(password="wrong password")[0], 401)
+        self.assertEqual(self.login(email="someone@example.com")[0], 401)
+        self.assertEqual(self.login(password=None)[0], 401)
+        self.assertEqual(self.api("GET", "/boards")[0], 401)
+
+    def test_login_needs_the_app_header(self):
+        status, _, _ = self.request(
+            "POST", "/api/login", {"email": EMAIL, "password": PASSWORD}, headers={}
+        )
+        self.assertEqual(status, 403)
+
+    def test_too_many_wrong_passwords_lock_out_even_the_right_one(self):
+        for _ in range(auth.MAX_FAILURES):
+            self.assertEqual(self.login(password="wrong password")[0], 401)
+        self.assertEqual(self.login()[0], 429)
+
+    def test_logout_ends_the_session(self):
+        old_cookie = self.cookie
+        status, headers, _ = self.request("POST", "/api/logout")
+        self.assertEqual(status, 200)
+        self.assertIn("Max-Age=0", headers["Set-Cookie"])
+        self.cookie = old_cookie  # A copied cookie stops working too.
+        self.assertEqual(self.api("GET", "/boards")[0], 401)
+
+    def test_forged_or_expired_sessions_are_refused(self):
+        self.cookie = f"{auth.COOKIE_NAME}=made-up-token"
+        self.assertEqual(self.api("GET", "/boards")[0], 401)
+        self.login()
+        with self.db.connect() as db:
+            db.execute("UPDATE sessions SET expires_at = '2000-01-01T00:00:00+00:00'")
+        self.assertEqual(self.api("GET", "/boards")[0], 401)
+
+    def test_password_is_stored_only_as_a_hash(self):
+        stored = auth.hash_password(PASSWORD)
+        self.assertNotIn(PASSWORD, stored)
+        self.assertTrue(auth.verify_password(PASSWORD, stored))
+        self.assertFalse(auth.verify_password(PASSWORD + "!", stored))
+        self.assertNotEqual(stored, auth.hash_password(PASSWORD))  # Each has its own salt.
+
     # --- Starting the app ---
 
     def test_second_start_finds_the_running_copy(self):
@@ -128,6 +219,65 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(is_already_running(port, self.db))
         with self.assertRaises(OSError):
             Server(port, self.db, PUBLIC)
+
+
+class WebsiteTest(ServerTest):
+    """The same app as a website behind a proxy, as on Railway."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.db = Database(Path(folder.name) / "test.db")
+        self.server = Server(0, self.db, PUBLIC, LOGIN, allowed_hosts=["boards.example.com"], public=True)
+        self.addCleanup(self.server.server_close)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.shutdown)
+        self.proxy_headers = {
+            "Host": "boards.example.com",
+            "X-Forwarded-Proto": "https",
+            "X-Real-IP": "203.0.113.7",
+        }
+        self.cookie = None
+        self.login()
+
+    def request(self, method, path, body=None, headers=APP_HEADER):
+        headers = {**self.proxy_headers, **headers}
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        if self.cookie:
+            headers["Cookie"] = self.cookie
+        try:
+            data = None if body is None else json.dumps(body)
+            connection.request(method, path, data, headers)
+            response = connection.getresponse()
+            return response.status, response.headers, response.read().decode("utf-8")
+        finally:
+            connection.close()
+
+    def test_other_websites_cannot_read_or_change_boards(self):
+        self.assertEqual(self.send("POST", "/api/boards", {}, headers={})[0], 403)
+        self.assertEqual(
+            self.send("GET", "/api/boards", headers={"Host": "attacker.example"})[0], 403
+        )
+
+    def test_health_check_works_from_the_hosting_service(self):
+        self.cookie = None
+        status, _ = self.send("GET", "/api/health", headers={"Host": "healthcheck.railway.app"})
+        self.assertEqual(status, 200)
+
+    def test_https_cookie_and_headers(self):
+        status, headers = self.login()
+        self.assertIn("Secure", headers["Set-Cookie"])
+        self.assertIn("max-age", headers["Strict-Transport-Security"])
+
+    def test_lockout_is_per_visitor_not_per_proxy(self):
+        for _ in range(auth.MAX_FAILURES):
+            self.login(password="wrong password")
+        self.assertEqual(self.login()[0], 429)
+        self.proxy_headers["X-Real-IP"] = "198.51.100.9"
+        self.assertEqual(self.login()[0], 200)
+
+    def test_second_start_finds_the_running_copy(self):
+        pass  # Only for the app on this computer.
 
 
 class MigrationTest(unittest.TestCase):

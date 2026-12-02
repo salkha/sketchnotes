@@ -26,6 +26,49 @@ says it can't open the file, right-click the file and choose **Open**.
 
 To get the latest changes later, run `git pull` in the `sketchnotes` folder.
 
+## Logging in
+
+The app asks for an email and password before it shows any boards. To set or
+change them, run `python3 server.py --set-login` in this folder. Changing them
+logs everyone out.
+
+The password is never saved as text: `data/login.json` holds only a scrypt hash,
+and the `data` folder is never uploaded to GitHub. After 5 wrong passwords, that
+address has to wait 15 minutes. A login lasts 14 days, or until you click
+**Log out** in the top bar.
+
+Online, the login comes from the environment variables `BOARDNOTES_LOGIN_EMAIL`
+and `BOARDNOTES_LOGIN_HASH` instead of the file. See below.
+
+## Put it online with Railway
+
+The repository is ready for Railway: it has a `Dockerfile` and `railway.json`.
+The website works the same as the app on your computer, with the same SQLite
+database.
+
+1. In Railway, create a project with **Deploy from GitHub repo** and choose
+   this repository.
+2. **Add a volume** to the service, mounted at `/data`. Boards are saved there.
+   Without a volume, every deploy deletes all boards.
+3. Under **Variables**, add:
+   - `BOARDNOTES_LOGIN_EMAIL`: your email
+   - `BOARDNOTES_LOGIN_HASH`: the `password_hash` value from your
+     `data/login.json` (run `python3 server.py --set-login` first if you don't
+     have one)
+4. Under **Settings → Networking**, click **Generate Domain**. Open that
+   address and log in.
+
+Railway sets `PORT` and the domain itself. To use your own domain too, add it
+in Railway and list it in `BOARDNOTES_ALLOWED_HOSTS` (separate several with
+commas).
+
+Run only one copy (replica) of the service, because the database is one file.
+To change the password, run `--set-login` on your computer and paste the new
+hash into Railway's variables.
+
+Boards on your computer and online are separate. To move a board, download it
+as an `.ovi` file and upload it on the other side.
+
 ## Your data
 
 Boards and your own icons are saved in `data/boards.db`. To back them up, close
@@ -89,7 +132,8 @@ server.py                  Starts the app
 boardnotes/                Server (Python standard library only)
   database.py              SQLite file and its versioned structure
   routing.py               @route, Request and ApiError
-  http_server.py           HTTP, security checks and files
+  auth.py                  Login, password hashes and sessions
+  http_server.py           HTTP, login checks, security checks and files
   api/                     One module per topic: boards, icons
 public/
   js/main.js               Creates the shared parts and starts the features
@@ -173,13 +217,10 @@ export function setupBoardStats({ canvas, commands, session }) {
   app's styles, so an export can combine them into one image. For a PNG, draw
   that onto a `<canvas>`. Include the Inter font in the SVG, or text will use
   another font.
-- **Public website (planned):** the public version will have no database.
-  People work in their browser and keep boards only in `.ovi` files. Boards
-  reach the server only through `api.boards` in `core/api.js`, which the
-  session uses, so that version needs a replacement that keeps the open board
-  in the browser. Until then, don't put this version online: the server only
-  accepts connections from this computer and has no login. Don't just change
-  `HOST`.
+- **Website:** the server runs as a website when started with
+  `--host 0.0.0.0` or when `PORT` is set (as on Railway). It then trusts the
+  hosting service's proxy for the visitor's address and HTTPS, so only run it
+  that way behind such a proxy.
 
 ## Tests
 

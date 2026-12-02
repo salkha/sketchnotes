@@ -1,0 +1,93 @@
+/* The login page. */
+
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+.login-card {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 360px);
+  padding: 32px 28px 28px;
+  border-radius: var(--radius-large);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu);
+}
+
+.login-card h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#login-form {
+  display: grid;
+  gap: 14px;
+}
+
+.login-field {
+  display: grid;
+  gap: 6px;
+}
+
+.login-field > span:first-child {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.login-field input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  font-size: 14px;
+}
+
+.login-field input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.password-row {
+  position: relative;
+  display: block;
+}
+
+.password-row input {
+  padding-right: 64px;
+}
+
+.show-button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.show-button:hover {
+  background: var(--surface-hover);
+}
+
+.login-error {
+  min-height: 19px;
+  margin: 0;
+  color: var(--danger);
+}
+
+.login-submit {
+  height: 38px;
+  font-size: 14px;
+  cursor: pointer;
+}

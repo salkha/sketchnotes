@@ -24,9 +24,18 @@ async function request(method, path, data) {
       keepalive: Boolean(body) && body.length < MAX_KEEPALIVE_CHARS,
     });
   } catch {
-    throw new ApiError("Can't reach the app. Check that its window is still open.", 0);
+    throw new ApiError("Can't reach Boardnotes. Check your internet connection.", 0);
   }
   const result = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    // Loading needs a login, so go to the login page. A save keeps retrying
+    // instead, so changes aren't lost: it succeeds after logging in again.
+    if (method === 'GET') window.location.assign('/login.html');
+    throw new ApiError(
+      'You were logged out. Open Boardnotes in a new tab and log in. Your changes will then save automatically.',
+      401,
+    );
+  }
   if (!response.ok) {
     throw new ApiError(result.error ?? `The request failed (${response.status}).`, response.status);
   }
@@ -34,6 +43,7 @@ async function request(method, path, data) {
 }
 
 export const api = {
+  logout: () => request('POST', '/logout'),
   boards: {
     list: () => request('GET', '/boards'),
     get: (id) => request('GET', `/boards/${id}`),

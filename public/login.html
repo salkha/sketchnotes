@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Log in · Boardnotes</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/login.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <img src="favicon.svg" alt="" width="36" height="36">
+    <h1>Log in to Boardnotes</h1>
+    <form id="login-form" novalidate>
+      <label class="login-field">
+        <span>Email</span>
+        <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+      </label>
+      <label class="login-field">
+        <span>Password</span>
+        <span class="password-row">
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-password" class="show-button" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <p class="login-error" id="login-error" role="alert"></p>
+      <button type="submit" class="pill primary login-submit" id="login-submit">Log in</button>
+    </form>
+  </main>
+</body>
+</html>
