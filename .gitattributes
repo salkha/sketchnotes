@@ -1,0 +1,5 @@
+# Store text with LF line endings, and use what each start file needs.
+* text=auto
+*.bat text eol=crlf
+*.command text eol=lf
+*.woff2 binary

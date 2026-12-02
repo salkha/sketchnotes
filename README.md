@@ -13,6 +13,19 @@ You need Python 3.8 or newer and an up-to-date version of Chrome or Edge. There
 is nothing else to install, and the app works offline. Only this computer can
 open it.
 
+### On a Mac
+
+1. In Terminal, get the code with
+   `git clone https://github.com/salkha/sketchnotes.git`.
+2. In the new `sketchnotes` folder, double-click **`Start Boardnotes.command`**.
+   A Terminal window opens. Keep it open while you use the app, and close it to
+   stop. You can also run `python3 server.py` in that folder.
+
+If macOS asks to install developer tools, accept: that installs Python. If it
+says it can't open the file, right-click the file and choose **Open**.
+
+To get the latest changes later, run `git pull` in the `sketchnotes` folder.
+
 ## Your data
 
 Boards and your own icons are saved in `data/boards.db`. To back them up, close
@@ -24,6 +37,10 @@ the app by clicking **Undo** right after deleting it.
 
 Any browser on this computer shows the same boards at http://127.0.0.1:5860,
 because they're saved in the database, not in the browser.
+
+The `data` folder isn't uploaded to GitHub, so each computer has its own
+boards. To move a board to another computer, download it as an `.ovi` file and
+upload it there.
 
 ### .ovi files
 
@@ -171,6 +188,9 @@ With Python and Node.js 22 or newer installed, run:
 ```
 npm test
 ```
+
+On a Mac, where Python is called `python3`, run the two parts separately:
+`node --test "tests/*.test.js"` and `python3 -m unittest discover -s tests -t .`.
 
 There are no packages to install. The tests use temporary databases, so they
 never touch your boards. They cover saving, conflicts between tabs, undo, copy
