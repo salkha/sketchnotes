@@ -55,10 +55,20 @@ export function setupPalette({ canvas, commands, icons }) {
       drop: (position) => canvas.addElement(kind, options, position),
     });
   const tiles = elementTiles();
+  const builtIn = icons.builtIn();
   iconTiles.append(
-    ...icons.builtIn().map(iconTile),
+    ...builtIn.filter((icon) => !icon.group).map(iconTile),
     ...tiles.filter((t) => t.section === 'icons').map(elementTile),
   );
+  // Icons with a group come after the others, under the group's name.
+  let group = null;
+  for (const icon of builtIn.filter((each) => each.group)) {
+    if (icon.group !== group) {
+      group = icon.group;
+      iconTiles.append(h('h3', { class: 'tile-group' }, group));
+    }
+    iconTiles.append(iconTile(icon));
+  }
   shapeTiles.append(...tiles.filter((t) => t.section !== 'icons').map(elementTile));
 
   function renderCustomIcons() {
